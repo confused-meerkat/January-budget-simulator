@@ -57,13 +57,13 @@ input[type=range]{height:48px;touch-action:pan-y}
 @media(max-height:480px){#top{position:static}}
 @media(pointer:coarse){.tip{font-size:13px}}
 </style></head><body>
-<header><div class="w"><h1>January budget simulator</h1><p>Move the budget and target to see how many A+ and A leads LinkedIn Ads could bring from 4 to 31 January 2027.</p></div></header>
+<header><div class="w"><h1>Budget simulator</h1><p>Move the budget and target to see how many A+ and A leads for Q1 Ads.</p></div></header>
 <div id="top"><div class="w" aria-live="polite"><div><span>Budget</span><b id="oB"></b></div><div><span>Likely leads</span><b id="oL"></b></div><div><span id="oCl"></span><b id="oC"></b></div><div class="gap"><span id="oGl"></span><b id="oG"></b></div></div></div>
 <main class="w">
 <div class="ctl">
 <h2>Set the plan</h2>
 <fieldset><legend>Where the ads run</legend><div class="seg"><label><input type="radio" name="mk" id="mk1" value="1">Just India</label><label><input type="radio" name="mk" id="mk3" value="3">All 3 locations</label></div></fieldset>
-<fieldset><div class="row"><label for="bud">January budget (₹)</label><input class="num" id="budN" inputmode="numeric" aria-label="January budget in rupees"></div><div class="step"><button type="button" id="budDn" aria-label="Lower the budget">−</button><input type="range" id="bud" min="150000" max="800000" step="5000"><button type="button" id="budUp" aria-label="Raise the budget">+</button></div><small id="appr"></small></fieldset>
+<fieldset><div class="row"><label for="bud">Budget (₹)</label><input class="num" id="budN" inputmode="numeric" aria-label="Budget in rupees"></div><div class="step"><button type="button" id="budDn" aria-label="Lower the budget">−</button><input type="range" id="bud" min="150000" max="800000" step="5000"><button type="button" id="budUp" aria-label="Raise the budget">+</button></div><small id="appr"></small></fieldset>
 <fieldset><div class="row"><label for="tgt">Target A+ and A leads</label><input class="num" id="tgtN" inputmode="numeric" aria-label="Target A+ and A leads"></div><div class="step"><button type="button" id="tgtDn" aria-label="Lower the target">−</button><input type="range" id="tgt" min="10" max="80" step="1"><button type="button" id="tgtUp" aria-label="Raise the target">+</button></div></fieldset>
 <fieldset class="need"><span class="lab" id="needT"></span><button id="n5"><span>5 in 10 chance</span><b id="n5v"></b></button><button id="n8"><span>8 in 10 chance</span><b id="n8v"></b></button></fieldset>
 <fieldset><legend>December leads that count as A+ or A</legend><div class="seg"><label><input type="radio" name="gr" id="gr6" value="6">6 of 13</label><label><input type="radio" name="gr" id="gr8" value="8">8 of 13</label></div><small style="margin-top:8px">Use 8 only if sales confirms VKA PowerMaster and Switz Group are above ₹100 crore.</small></fieldset>
@@ -75,18 +75,18 @@ input[type=range]{height:48px;touch-action:pan-y}
 </div>
 <div class="res">
 <div class="note" id="note"></div>
-<section class="first"><h2 id="hT"></h2><p class="sub">How often January ends at each number of A+ and A leads, across 20,000 simulated months.</p><div class="plot"><svg id="hist" height="250" role="img"></svg></div></section>
+<section class="first"><h2 id="hT"></h2><p class="sub">How often month ends at each number of A+ and A leads, across 20,000 simulated months.</p><div class="plot"><svg id="hist" height="250" role="img"></svg></div></section>
 <section><h2>What each budget is likely to bring</h2><p class="sub">The line is the likely result. The shaded area covers 8 in 10 simulated months. Tap or drag on the chart to change the budget.</p><div class="plot"><svg id="curve" height="300" role="img" style="cursor:ew-resize"></svg></div></section>
 <section><h2 id="rT"></h2><p class="sub" id="rS"></p><div class="plot"><svg id="run" height="240" role="img"></svg></div><div class="btns" style="margin-top:12px"><button class="pri" id="play">Run another January</button></div></section>
 <section class="two"><div><h2>Where the money and leads go</h2><p class="sub">Budget and likely A+ and A leads by market.</p><div id="mkts"></div><small id="work"></small></div>
-<div><h2>Check on 18 January</h2><p class="sub">Enter India’s confirmed A+ and A leads to reset the budget.</p><div class="row"><label for="conf">Confirmed by 17 January</label><input class="num" id="conf" inputmode="numeric" style="width:88px"></div><p class="big" id="ckB"></p><small id="ckT"></small></div></section>
+<div><h2>Check on 18th </h2><p class="sub">Enter India’s confirmed A+ and A leads to reset the budget.</p><div class="row"><label for="conf">Confirmed by 17th </label><input class="num" id="conf" inputmode="numeric" style="width:88px"></div><p class="big" id="ckB"></p><small id="ckT"></small></div></section>
 <section><h2>Compare the plans</h2><p class="sub" id="cmpS"></p><table class="stack"><thead><tr><th>Plan</th><th>Budget</th><th>Likely leads</th><th>8 in 10 range</th><th id="cmpC"></th><th></th></tr></thead><tbody id="cmp"></tbody></table></section>
 </div></main>
 <footer><div class="w"><h2>What this rests on</h2><ul>
 <li><b>India:</b> December’s 13 leads, at $32.11 each. The simulator uses $37 to $39.33 a lead, because costs were higher when the account spent more. Six of the 13 were graded A+ or A.</li>
 <li><b>Africa and Vietnam:</b> $60 and $80 a lead, with 10% graded A+ or A. These are assumptions, as LinkedIn has no confirmed A+ or A lead from either.</li>
 <li><b>Small sample:</b> 13 leads is very few, so treat the chances as a guide. They are not measured odds.</li>
-<li><b>Approval:</b> ₹2,50,000 is the approved January figure, understood to cover all three locations. Nothing above it is approved.</li>
+<li><b>Approval:</b> ₹2,50,000 is the approved monthly figure, understood to cover all three locations. Nothing above it is approved.</li>
 <li><b>Also used:</b> ₹92.37 to the dollar, 28 days of ads, and 1–2 signed deals from every 13 qualified leads.</li></ul></div></footer>
 <script>
 {
