@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>January budget simulator</title>
+<meta name="claude:search" content="An interactive budget simulator for a January LinkedIn Ads plan. Move the budget, target and lead quality, choose one market or three, and see the likely number of qualified leads, the chance of reaching the target and the budget it needs. Green and white, with an outcome chart, a budget curve, a month you can play and a table comparing plans. Also a budget calculator or forecast tool.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f1a);--ink:light-dark(#142b25,#eaf5f0);--mute:light-dark(#50655e,#a5bdb4);--line:light-dark(#d3dfda,#2b463d);--soft:light-dark(#eaf4ef,#132e26);--hit:light-dark(#0b7a5d,#35b58e);--miss:light-dark(#b9c7c1,#4a625a);--mark:light-dark(#c2560a,#f59a4d);--band:light-dark(#075c48,#063a2e);--on:#fff;--on2:#c9e8dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--band);color:var(--on)}header .w{padding-block:26px 14px}
+h1{font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:var(--on2);max-width:68ch}
+#top{position:sticky;top:0;z-index:5;background:var(--band);color:var(--on)}
+#top .w{display:grid;grid-template-columns:1.25fr 1fr 1.25fr 1.25fr;gap:8px 24px;padding-block:12px 16px}
+#top span{display:block;font-size:14px;color:var(--on2);line-height:1.3}#top b{display:block;font-size:clamp(22px,3.1vw,38px);line-height:1.15;font-weight:800;letter-spacing:-.02em}
+main{display:grid;grid-template-columns:minmax(0,350px) minmax(0,1fr);gap:36px;padding-block:28px 48px}
+h2{font-size:21px;line-height:1.25;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}.sub{margin:0 0 12px;color:var(--mute);font-size:15px;max-width:70ch}
+section+section{margin-top:38px}
+fieldset{border:0;margin:0 0 22px;padding:0}legend,label,.lab{font-weight:600;font-size:15px;padding:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:12px;margin-top:8px}
+.seg label{position:relative;display:grid;place-items:center;text-align:center;min-height:44px;padding:6px;border-radius:9px;cursor:pointer;line-height:1.25}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}.seg label:has(:checked){background:var(--band);color:var(--on)}.seg label:has(:focus-visible){outline:3px solid var(--mark);outline-offset:2px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.num{width:132px;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px Manrope,system-ui,sans-serif;text-align:right;padding:0 10px}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hit);cursor:pointer}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+button{font:600 15px Manrope,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}button:hover{background:var(--soft)}button:disabled{opacity:.45;cursor:default}
+.pri{background:var(--band);color:var(--on);border-color:var(--band)}.pri:hover{background:var(--hit)}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-top:8px}.step button{padding:0;font-size:22px;line-height:1;touch-action:manipulation}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.need button{width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;margin-top:8px}
+details{border-top:1px solid var(--line);padding-top:8px;margin-bottom:18px}summary{font-weight:600;min-height:44px;display:flex;align-items:center;cursor:pointer}summary::before{content:"+";width:22px;font-size:20px}details[open] summary::before{content:"–"}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--hit)}
+small,.hint{font-size:14px;color:var(--mute);line-height:1.4;display:block}
+svg{display:block;width:100%;overflow:visible;touch-action:pan-y}svg text{fill:var(--ink);font:14px Manrope,system-ui,sans-serif}svg .m{fill:var(--mute);font-size:13px}svg .s{font-weight:800}
+.plot{position:relative}.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:8px;line-height:1.35;white-space:nowrap;transform:translate(-50%,-100%);z-index:3}
+.note{background:var(--soft);border-radius:12px;padding:12px 16px;margin:0 0 28px}.note p{margin:0}.note p+p{margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.mk{display:grid;grid-template-columns:72px 1fr 118px;gap:4px 12px;align-items:center;font-size:15px;margin-bottom:12px}.mk i{height:12px;border-radius:0 4px 4px 0;background:var(--hit);display:block;min-width:2px}.mk i+span,.mk span:nth-child(3){text-align:right}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--mute);font-weight:600;vertical-align:bottom}th:first-child,td:first-child{text-align:left}tr.on td{background:var(--soft)}td button{padding:4px 12px}
+.big{font-size:22px;font-weight:800;line-height:1.25;margin:10px 0 2px}
+footer{background:var(--soft)}footer .w{padding-block:26px 34px}footer ul{margin:8px 0 0;padding-left:20px;max-width:85ch;font-size:15px}
+@media(max-width:940px){main{grid-template-columns:minmax(0,1fr)}.ctl{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.ctl h2{grid-column:1/-1;margin-bottom:12px}}
+@media(max-width:640px){
+header .w{padding-block:18px 10px}header p{font-size:15px}
+#top .w{grid-template-columns:1.25fr 1fr 1.05fr;gap:0 12px;padding-block:8px 10px}#top b{font-size:clamp(17px,5.3vw,22px);white-space:nowrap}#top span{font-size:13px;white-space:nowrap}#top .gap{display:none}
+main{display:flex;flex-direction:column;gap:0;padding-block:20px 36px}
+.ctl,.res{display:contents}.ctl>*{order:1}.res>.note,.res>.first{order:2}.ctl>.need,.ctl>.need~*{order:3}.res>section{order:4;margin-top:34px}.res>.first{order:2;margin:0 0 30px}.note{margin-bottom:22px}
+fieldset{margin-bottom:20px}.two{grid-template-columns:minmax(0,1fr)}.sub{font-size:15px}
+.num{width:140px}.btns button{flex:1}
+input[type=range]{height:48px;touch-action:pan-y}
+.mk{grid-template-columns:64px 1fr 104px}
+.stack thead{display:none}.stack,.stack tbody{display:block}.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;padding:14px 12px;border-bottom:1px solid var(--line);position:relative}.stack tr.on{background:var(--soft);border-radius:12px}.stack td{border:0;padding:3px 0;display:block;text-align:left}.stack td:first-child{font-weight:800;grid-column:1/-1;font-size:16px;padding-right:84px;min-height:44px;display:flex;align-items:center}.stack td:last-child{position:absolute;right:12px;top:14px}.stack td[data-l]::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px}
+}
+@media(max-height:480px){#top{position:static}}
+@media(pointer:coarse){.tip{font-size:13px}}
+</style></head><body>
+<header><div class="w"><h1>January budget simulator</h1><p>Move the budget and target to see how many A+ and A leads LinkedIn Ads could bring from 4 to 31 January 2027.</p></div></header>
+<div id="top"><div class="w" aria-live="polite"><div><span>Budget</span><b id="oB"></b></div><div><span>Likely leads</span><b id="oL"></b></div><div><span id="oCl"></span><b id="oC"></b></div><div class="gap"><span id="oGl"></span><b id="oG"></b></div></div></div>
+<main class="w">
+<div class="ctl">
+<h2>Set the plan</h2>
+<fieldset><legend>Where the ads run</legend><div class="seg"><label><input type="radio" name="mk" id="mk1" value="1">Just India</label><label><input type="radio" name="mk" id="mk3" value="3">All 3 locations</label></div></fieldset>
+<fieldset><div class="row"><label for="bud">January budget (₹)</label><input class="num" id="budN" inputmode="numeric" aria-label="January budget in rupees"></div><div class="step"><button type="button" id="budDn" aria-label="Lower the budget">−</button><input type="range" id="bud" min="150000" max="800000" step="5000"><button type="button" id="budUp" aria-label="Raise the budget">+</button></div><small id="appr"></small></fieldset>
+<fieldset><div class="row"><label for="tgt">Target A+ and A leads</label><input class="num" id="tgtN" inputmode="numeric" aria-label="Target A+ and A leads"></div><div class="step"><button type="button" id="tgtDn" aria-label="Lower the target">−</button><input type="range" id="tgt" min="10" max="80" step="1"><button type="button" id="tgtUp" aria-label="Raise the target">+</button></div></fieldset>
+<fieldset class="need"><span class="lab" id="needT"></span><button id="n5"><span>5 in 10 chance</span><b id="n5v"></b></button><button id="n8"><span>8 in 10 chance</span><b id="n8v"></b></button></fieldset>
+<fieldset><legend>December leads that count as A+ or A</legend><div class="seg"><label><input type="radio" name="gr" id="gr6" value="6">6 of 13</label><label><input type="radio" name="gr" id="gr8" value="8">8 of 13</label></div><small style="margin-top:8px">Use 8 only if sales confirms VKA PowerMaster and Switz Group are above ₹100 crore.</small></fieldset>
+<details id="adv"><summary>More settings</summary>
+<div id="af"><div class="row"><label for="bA">Africa budget (₹)</label><output id="bAo"></output></div><input type="range" id="bA" min="0" max="150000" step="1000"><div class="row"><label for="bV">Vietnam budget (₹)</label><output id="bVo"></output></div><input type="range" id="bV" min="0" max="150000" step="1000"></div>
+<div class="row"><label for="cpl">India cost per lead</label><output id="cplo"></output></div><input type="range" id="cpl" min="20" max="70" step="0.5">
+<label class="chk"><input type="checkbox" id="gst">18% GST comes out of this budget</label></details>
+<div class="btns" style="align-self:start"><button class="pri" id="copy">Copy summary</button><button id="reset">Reset</button><small id="fb" role="status" style="width:100%"></small></div>
+</div>
+<div class="res">
+<div class="note" id="note"></div>
+<section class="first"><h2 id="hT"></h2><p class="sub">How often January ends at each number of A+ and A leads, across 20,000 simulated months.</p><div class="plot"><svg id="hist" height="250" role="img"></svg></div></section>
+<section><h2>What each budget is likely to bring</h2><p class="sub">The line is the likely result. The shaded area covers 8 in 10 simulated months. Tap or drag on the chart to change the budget.</p><div class="plot"><svg id="curve" height="300" role="img" style="cursor:ew-resize"></svg></div></section>
+<section><h2 id="rT"></h2><p class="sub" id="rS"></p><div class="plot"><svg id="run" height="240" role="img"></svg></div><div class="btns" style="margin-top:12px"><button class="pri" id="play">Run another January</button></div></section>
+<section class="two"><div><h2>Where the money and leads go</h2><p class="sub">Budget and likely A+ and A leads by market.</p><div id="mkts"></div><small id="work"></small></div>
+<div><h2>Check on 18 January</h2><p class="sub">Enter India’s confirmed A+ and A leads to reset the budget.</p><div class="row"><label for="conf">Confirmed by 17 January</label><input class="num" id="conf" inputmode="numeric" style="width:88px"></div><p class="big" id="ckB"></p><small id="ckT"></small></div></section>
+<section><h2>Compare the plans</h2><p class="sub" id="cmpS"></p><table class="stack"><thead><tr><th>Plan</th><th>Budget</th><th>Likely leads</th><th>8 in 10 range</th><th id="cmpC"></th><th></th></tr></thead><tbody id="cmp"></tbody></table></section>
+</div></main>
+<footer><div class="w"><h2>What this rests on</h2><ul>
+<li><b>India:</b> December’s 13 leads, at $32.11 each. The simulator uses $37 to $39.33 a lead, because costs were higher when the account spent more. Six of the 13 were graded A+ or A.</li>
+<li><b>Africa and Vietnam:</b> $60 and $80 a lead, with 10% graded A+ or A. These are assumptions, as LinkedIn has no confirmed A+ or A lead from either.</li>
+<li><b>Small sample:</b> 13 leads is very few, so treat the chances as a guide. They are not measured odds.</li>
+<li><b>Approval:</b> ₹2,50,000 is the approved January figure, understood to cover all three locations. Nothing above it is approved.</li>
+<li><b>Also used:</b> ₹92.37 to the dollar, 28 days of ads, and 1–2 signed deals from every 13 qualified leads.</li></ul></div></footer>
+<script>
+{
+const X=92.37,D=28,OK=250000,N=20000,$=i=>document.getElementById(i),DEF={mk:1,b:315000,t:40,g:6,a:55556,v:44444,c:null,gst:false,conf:null};
+let S={...DEF},seed=20270104,runs=[],raf=0,G={};
+const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const nz=()=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.283185307*R());
+const gam=k=>{if(k<1)return gam(k+1)*Math.pow(1-R(),1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){const x=nz(),v=(1+c*x)**3;if(v>0&&Math.log(1-R())<.5*x*x+d-d*v+d*Math.log(v))return d*v}};
+const beta=(a,b)=>{const x=gam(a);return x/(x+gam(b))};
+// Pre-drawn months: quality divided by relative cost, for each market
+const draw=(a,b,s)=>Float64Array.from({length:N},()=>beta(a,b)/Math.exp(s*nz()));
+const Z={6:draw(6.5,7.5,.2121),8:draw(8.5,5.5,.2121),A:draw(1,9,.32),V:draw(1,9,.403)};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN'),lk=n=>'₹'+(n/1e5).toFixed(2).replace(/\.?0+$/,'')+' lakh';
+const auto=i=>37+2.33*Math.min(1,Math.max(0,(i-150000)/100000));
+const split=(s)=>{let A=s.mk==3?Math.min(s.a,s.b):0,V=s.mk==3?Math.min(s.v,s.b-A):0,k=s.gst?1/1.18:1;return{I:(s.b-A-V)*k,A:A*k,V:V*k,raw:s.b-A-V}};
+const means=s=>{const p=split(s),c=s.c||auto(p.raw);return{p,c,l:{I:p.I/X/c,A:p.A/X/60,V:p.V/X/80}}};
+const likely=s=>{const{l}=means(s);return l.I*s.g/13+(l.A+l.V)*.1};
+const LF=[0];for(let i=1;i<400;i++)LF[i]=LF[i-1]+Math.log(i);
+const dist=s=>{const{l}=means(s),q=Z[s.g],h=new Float64Array(700),M=320,o=new Float64Array(M);
+ for(let i=0;i<N;i++)h[Math.min(699,Math.round(2*(l.I*q[i]+l.A*Z.A[i]+l.V*Z.V[i])))]++;
+ for(let j=0;j<700;j++)if(h[j]){const m=Math.max(.05,j/2),L=Math.log(m),w=h[j]/N,sd=7*Math.sqrt(m)+6;for(let k=Math.max(0,m-sd|0);k<Math.min(M,m+sd);k++)o[k]+=w*Math.exp(k*L-m-LF[k])}return o};
+const atLeast=(d,t)=>{let x=1;for(let k=0;k<t&&k<d.length;k++)x-=d[k];return Math.max(0,x)};
+const pct=(d,p)=>{let x=0;for(let k=0;k<d.length;k++){x+=d[k];if(x>=p)return k}return d.length};
+const ch=p=>p<.005?'Under 1 in 100':p<.095?Math.round(p*100)+' in 100':p>.95?'Over 9 in 10':Math.round(p*10)+' in 10';
+const need=f=>{let a=20000,b=2500000;if(f({...S,b})<0)return null;for(let i=0;i<24;i++){const m=(a+b)/2;f({...S,b:m})<0?a=m:b=m}return Math.ceil(b/5000-.02)*5000};
+const ord=n=>n+' January';
+const el=(n,a,t='')=>'<'+n+Object.entries(a).map(([k,v])=>` ${k}="${v}"`).join('')+'>'+t+'</'+n+'>';
+const tip=(svg,x,y,h)=>{let t=svg.parentNode.querySelector('.tip');if(!h){t&&t.remove();return}if(!t){t=document.createElement('div');t.className='tip';svg.parentNode.append(t)}t.textContent=h;const w=svg.clientWidth,m=t.offsetWidth/2;t.style.left=Math.min(w-m,Math.max(m,x))+'px';t.style.top=y+'px'};
+function hist(d){const s=$('hist'),W=s.clientWidth,H=250,b=22,top=34,mx=Math.max(80,Math.min(160,Math.ceil(Math.max(pct(d,.985),S.t*1.4)/10)*10)),st=W<520?4:2,n=mx/st|0,off=S.t%st,bins=[];
+ for(let i=off?-1:0;i<n;i++){let v=0,a=i*st+off;for(let k=Math.max(0,a);k<a+st;k++)v+=d[k]||0;bins.push([a,v])}
+ const M=Math.max(...bins.map(x=>x[1])),x=k=>k/mx*W,bw=W/mx*st,y=v=>H-b-v/M*(H-b-top);let o='';
+ for(const[a,v]of bins){const h=H-b-y(v);if(h>.4)o+=el('path',{d:`M${Math.max(0,x(a))+1} ${H-b}v${-Math.max(0,h-3)}q0 -3 3 -3h${Math.max(0,bw-8)}q3 0 3 3v${Math.max(0,h-3)}z`,fill:a>=S.t?'var(--hit)':'var(--miss)'})}
+ o+=el('line',{x1:0,x2:W,y1:H-b,y2:H-b,stroke:'var(--line)'});for(let k=0;k<=mx;k+=W<520?20:10)o+=el('text',{x:x(k),y:H-4,'text-anchor':k==0?'start':k==mx?'end':'middle',class:'m'},k);
+ const tx=x(S.t);o+=el('line',{x1:tx,x2:tx,y1:14,y2:H-b,stroke:'var(--mark)','stroke-width':2});const r=tx>W*.62;o+=el('text',{x:tx+(r?-8:8),y:24,'text-anchor':r?'end':'start',class:'s'},`Target ${S.t}`);
+ s.innerHTML=o;s.setAttribute('aria-label',`Outcome chart. Likely ${Math.round(likely(S))} leads; ${ch(atLeast(d,S.t))} chance of ${S.t} or more.`);
+ s.onpointermove=e=>{const k=(e.clientX-s.getBoundingClientRect().left)/W*mx,z=bins.find(q=>k>=q[0]&&k<q[0]+st);if(z)tip(s,x(z[0]+st/2),y(z[1])-6,`${Math.max(0,z[0])}–${z[0]+st-1} leads: ${(z[1]*100).toFixed(1)}% of months`)};s.onpointerleave=()=>tip(s)}
+const B0=150000,B1=800000;
+function curve(){const s=$('curve'),W=s.clientWidth,H=300,b=24,l=30,t=26,pts=[];for(let q=B0;q<=B1;q+=25000){const u={...S,b:q},d=dist(u);pts.push([q,likely(u),pct(d,.1),pct(d,.9)])}
+ const M=Math.max(80,Math.ceil(Math.max(S.t*1.2,pts.at(-1)[3])/20)*20),x=q=>l+(q-B0)/(B1-B0)*(W-l-6),y=v=>H-b-v/M*(H-b-t);let o='';
+ for(let v=0;v<=M;v+=M>120?40:20)o+=el('line',{x1:l,x2:W,y1:y(v),y2:y(v),stroke:'var(--line)'})+el('text',{x:l-6,y:y(v)+4,'text-anchor':'end',class:'m'},v);
+ for(let q=2e5;q<=8e5;q+=W<520?2e5:1e5)o+=el('text',{x:x(q),y:H-3,'text-anchor':q==8e5?'end':'middle',class:'m'},'₹'+q/1e5+(q==8e5?' lakh':'L'));
+ o+=el('path',{d:'M'+pts.map(p=>x(p[0])+' '+y(p[3])).join('L')+'L'+pts.slice().reverse().map(p=>x(p[0])+' '+y(p[2])).join('L')+'z',fill:'var(--hit)',opacity:.17});
+ o+=el('path',{d:'M'+pts.map(p=>x(p[0])+' '+y(p[1])).join('L'),fill:'none',stroke:'var(--hit)','stroke-width':2.5});
+ o+=el('line',{x1:l,x2:W,y1:y(S.t),y2:y(S.t),stroke:'var(--mark)','stroke-width':2,'stroke-dasharray':'6 4'})+el('text',{x:W-2,y:y(S.t)+18,'text-anchor':'end',class:'s'},`Target ${S.t}`);
+ o+=el('line',{x1:x(OK),x2:x(OK),y1:t,y2:H-b,stroke:'var(--mute)'})+el('text',{x:x(OK),y:14,'text-anchor':W<520?'start':'middle',class:'m'},'Approved ₹2.5 lakh');
+ const L=likely(S),cx=x(Math.min(B1,Math.max(B0,S.b)));o+=el('line',{x1:cx,x2:cx,y1:y(L),y2:H-b,stroke:'var(--ink)','stroke-width':1.5})+el('circle',{cx,cy:y(L),r:8,fill:'var(--ink)',stroke:'var(--bg)','stroke-width':2});
+ s.innerHTML=o;s.setAttribute('aria-label','Likely leads by budget, with the range covering 8 in 10 months.');
+ const at=e=>Math.round((B0+(e.clientX-s.getBoundingClientRect().left-l)/(W-l-6)*(B1-B0))/5000)*5000,cl=q=>Math.min(B1,Math.max(B0,q));
+ const go=e=>{S.b=cl(at(e));S.conf=null;upd()};s.onpointerdown=e=>{G.x=e.clientX;if(e.pointerType=='touch'){G.wait=1;return}s.setPointerCapture(e.pointerId);G.drag=1;go(e)};s.onpointerup=e=>{if(G.wait)go(e);G.drag=G.wait=0};s.onpointercancel=()=>{G.drag=G.wait=0;tip(s)};s.onpointerleave=()=>tip(s);
+ s.onpointermove=e=>{if(G.wait){if(Math.abs(e.clientX-G.x)<10)return;G.wait=0;G.drag=1}const q=cl(at(e));if(G.drag)go(e);const u={...S,b:q},d=dist(u);tip(s,x(q),y(likely(u))-14,`${lk(q)}: about ${Math.round(likely(u))}, range ${pct(d,.1)}–${pct(d,.9)}`)}}
+const pois=m=>{let k=0,p=1,L=Math.exp(-m);for(;;){p*=Math.random();if(p<=L)return k;k++}};
+const one=()=>{const{l}=means(S),i=Math.random()*N|0,m=(l.I*Z[S.g][i]+l.A*Z.A[i]+l.V*Z.V[i])/D,a=[0];for(let d=1;d<=D;d++)a.push(a[d-1]+pois(m));return a};
+function run(p=1){const s=$('run'),W=s.clientWidth,H=240,b=24,l=30,t=12,M=Math.max(S.t*1.25,...runs.map(r=>r[D]))*1.05,x=d=>l+d/D*(W-l-44),y=v=>H-b-v/M*(H-b-t),st=M>100?40:M>50?20:10;let o='';
+ for(let v=0;v<=M;v+=st)o+=el('line',{x1:l,x2:W,y1:y(v),y2:y(v),stroke:'var(--line)'})+el('text',{x:l-6,y:y(v)+4,'text-anchor':'end',class:'m'},v);
+ for(const[d,n]of[[0,'4 Jan'],[14,'18 Jan'],[28,'31 Jan']])o+=el('text',{x:x(d),y:H-3,'text-anchor':d==0?'start':'middle',class:'m'},n);
+ o+=el('line',{x1:x(14),x2:x(14),y1:t,y2:H-b,stroke:'var(--mute)','stroke-dasharray':'2 4'});
+ const line=(r,n)=>'M'+r.slice(0,n+1).map((v,d)=>x(d)+' '+y(v)).join('L');
+ runs.slice(1).forEach(r=>o+=el('path',{d:line(r,D),fill:'none',stroke:'var(--miss)','stroke-width':1.5}));
+ o+=el('line',{x1:l,x2:W,y1:y(S.t),y2:y(S.t),stroke:'var(--mark)','stroke-width':2,'stroke-dasharray':'6 4'})+el('text',{x:l+6,y:y(S.t)-7,class:'s'},`Target ${S.t}`);
+ const r=runs[0],n=Math.round(p*D);o+=el('path',{d:line(r,n),fill:'none',stroke:'var(--hit)','stroke-width':3,'stroke-linejoin':'round'})+el('circle',{cx:x(n),cy:y(r[n]),r:5,fill:'var(--hit)',stroke:'var(--bg)','stroke-width':2})+el('text',{x:x(n)+10,y:y(r[n])+5,class:'s'},r[n]);
+ s.innerHTML=o;const e=r[D];$('rT').textContent=p<1?'Running January…':`This January ends with ${e} A+ and A leads`;
+ $('rS').textContent=(p<1?'':e>=S.t?`It reaches the target of ${S.t}. `:`It misses the target of ${S.t} by ${S.t-e}. `)+'One random month on your settings. Earlier runs are in grey.';s.setAttribute('aria-label',`One simulated January ending with ${e} leads`)}
+function play(){cancelAnimationFrame(raf);runs.unshift(one());runs.length=Math.min(runs.length,10);if(matchMedia('(prefers-reduced-motion:reduce)').matches)return run();const t0=performance.now(),f=t=>{const p=Math.min(1,Math.max(0,(t-t0)/1100));run(p);if(p<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
+const PL=[['Just India, approved amount',1,250000],['All 3 locations, approved amount',3,250000],['Just India, plan for 40',1,315000],['All 3 locations, plan for 40',3,400000],['Just India, plan for 50+',1,400000],['All 3 locations, aiming for 50+',3,500000]];
+let key='';
+function upd(){const d=dist(S),L=likely(S),p=atLeast(d,S.t),{p:sp,c,l}=means(S),gap=S.b-OK,usd=(sp.I+sp.A+sp.V)/X/D;
+ $('mk'+S.mk).checked=true;$('gr'+S.g).checked=true;$('bud').value=S.b;if(document.activeElement!=$('budN'))$('budN').value=S.b.toLocaleString('en-IN');$('tgt').value=S.t;if(document.activeElement!=$('tgtN'))$('tgtN').value=S.t;
+ $('bA').value=S.a;$('bV').value=S.v;$('bAo').textContent=inr(sp.A?Math.min(S.a,S.b):S.a);$('bVo').textContent=inr(S.v);$('af').hidden=S.mk==1;$('cpl').value=c;$('cplo').textContent='$'+c.toFixed(2)+(S.c?'':' (automatic)');$('gst').checked=S.gst;
+ $('oB').textContent=inr(S.b);$('oL').textContent='About '+Math.round(L);$('oCl').textContent=`Chance of ${S.t}+`;$('oC').textContent=ch(p);$('oGl').textContent=gap>0?'Above the approved ₹2.5 lakh':gap<0?'Below the approved ₹2.5 lakh':'Against the approved ₹2.5 lakh';$('oG').textContent=gap?inr(Math.abs(gap)):'The same';
+ $('appr').textContent=gap>0?`At an even pace, the approved ₹2,50,000 lasts until about ${ord(Math.min(31,3+Math.round(OK/(S.b/D))))}.`:'Within the approved ₹2,50,000.';
+ $('needT').textContent=`Budget for ${S.t} or more`;const v5=need(s=>likely(s)-S.t+.35),v8=need(s=>atLeast(dist(s),S.t)-.8),nb=(i,v)=>{$(i+'v').textContent=v?inr(v):'Over ₹25 lakh';$(i).disabled=!v||v>2000000;$(i).onclick=()=>{S.b=v;upd()}};nb('n5',v5);nb('n8',v8);
+ for(const[i,q,z,a,b]of[['bud','b',5000,150000,800000],['tgt','t',1,10,80]]){$(i+'Dn').disabled=S[q]<=a;$(i+'Up').disabled=S[q]>=b}const lo=pct(d,.1),hi=pct(d,.9),tot=l.I+l.A+l.V;let m=`<p><b>${inr(S.b)} is likely to bring about ${Math.round(L)} A+ and A leads</b>, most often between ${lo} and ${hi}. That takes about ${Math.round(tot)} leads of all grades, or ${Math.round(tot/4)} a week for sales to call, and could lead to about ${Math.max(0,Math.round(L/13))}–${Math.round(L*2/13)} signed deals.</p>`;
+ if(usd>138)m+=`<p>This spends $${Math.round(usd)} a day. The planning cost comes from about $138 a day, so leads may cost more than shown.</p>`;if(S.mk==3&&sp.raw<=0)m+='<p>Africa and Vietnam use the whole budget, so nothing is left for India.</p>';$('note').innerHTML=m;
+ $('hT').textContent=`Chance of ${S.t} or more: ${ch(p).toLowerCase()}`;
+ const mk=[['India',sp.I,l.I*S.g/13]].concat(S.mk==3?[['Africa',sp.A,l.A*.1],['Vietnam',sp.V,l.V*.1]]:[]),mb=Math.max(...mk.map(q=>q[1])),ml=Math.max(...mk.map(q=>q[2]));
+ $('mkts').innerHTML=mk.map(q=>`<div class="mk"><b>${q[0]}</b><i style="width:${q[1]/mb*100||0}%"></i><span>${inr(q[1])}</span><span></span><i style="width:${q[2]/ml*100||0}%;background:var(--mark)"></i><span>${q[2]<.95&&q[2]>0?'under 1 lead':(n=>n+(n==1?' lead':' leads'))(Math.round(q[2]))}</span></div>`).join('');
+ $('work').textContent=`$${Math.round(usd)} a day in total. India pays about ${inr(c/(S.g/13)*X)} for each A+ or A lead.`+(S.gst?' GST is taken out first.':'');
+ const k=S.gst?1.18:1,exp=l.I*S.g/26,cf=S.conf??Math.round(exp),oth=(l.A+l.V)*.1,half=sp.raw/2;if(document.activeElement!=$('conf'))$('conf').value=cf;
+ const nb2=cf>0?half/cf*Math.max(0,S.t-oth)+(S.b-sp.raw):null,df=nb2-S.b;$('ckB').textContent=nb2===null?'Pause and fix the audience first':cf>=S.t?'Target reached: stop the ads':`About ${lk(Math.round(nb2/5000)*5000)} in total to reach ${S.t}`;
+ $('ckT').textContent=(nb2===null?'No confirmed leads yet. ':cf>=S.t?'':`That is ${Math.abs(df)<7500?'close to your budget':inr(Math.round(Math.abs(df)/5000)*5000)+(df>0?' more than':' less than')+' your budget'}. `)+`Your plan expects about ${Math.round(exp)} from India by then, after spending ${inr(half)} there.`;
+ $('cmpS').textContent=`Uses your target of ${S.t}, your grading choice and your other settings.`;$('cmpC').textContent=`Chance of ${S.t}+`;
+ $('cmp').innerHTML=PL.map((q,i)=>{const u={...S,mk:q[1],b:q[2]},e=dist(u),on=S.mk==q[1]&&S.b==q[2];return`<tr class="${on?'on':''}"><td>${q[0]}</td><td data-l="Budget">${inr(q[2])}</td><td data-l="Likely leads">${Math.round(likely(u))}</td><td data-l="8 in 10 range">${pct(e,.1)}–${pct(e,.9)}</td><td data-l="Chance of ${S.t}+">${ch(atLeast(e,S.t))}</td><td><button data-i="${i}" aria-label="Use ${q[0]}">${on?'In use':'Use'}</button></td></tr>`}).join('');
+ const kk=JSON.stringify([S.mk,S.b,S.g,S.a,S.v,S.c,S.gst]);if(kk!=key){key=kk;cancelAnimationFrame(raf);runs=Array.from({length:8},one)}
+ hist(d);curve();run();try{localStorage.setItem('jan-sim',JSON.stringify(S))}catch(e){}}
+const on=(i,f,e='input')=>$(i).addEventListener(e,f),clean=(v,a,b)=>Math.min(b,Math.max(a,Math.round(+String(v).replace(/[^\d.]/g,'')||0)));
+for(const m of[1,3])on('mk'+m,()=>{S.mk=m;S.conf=null;upd()},'change');for(const g of[6,8])on('gr'+g,()=>{S.g=g;S.conf=null;upd()},'change');
+on('bud',e=>{S.b=+e.target.value;S.conf=null;upd()});on('budN',e=>{S.b=clean(e.target.value,50000,2000000);S.conf=null;upd()},'change');on('tgt',e=>{S.t=+e.target.value;upd()});on('tgtN',e=>{S.t=clean(e.target.value,1,200);upd()},'change');
+for(const[i,q,z,a,b]of[['bud','b',5000,150000,800000],['tgt','t',1,10,80]])for(const[k,m]of[['Dn',-1],['Up',1]])on(i+k,()=>{S[q]=Math.min(b,Math.max(a,S[q]+m*z));if(q=='b')S.conf=null;upd()},'click');
+for(const i of['budN','tgtN','conf']){on(i,e=>{if(e.key=='Enter')e.target.blur()},'keydown');on(i,()=>upd(),'blur')}
+on('bA',e=>{S.a=+e.target.value;upd()});on('bV',e=>{S.v=+e.target.value;upd()});on('cpl',e=>{S.c=+e.target.value;upd()});on('gst',e=>{S.gst=e.target.checked;upd()},'change');
+on('conf',e=>{S.conf=e.target.value.trim()===''?null:clean(e.target.value,0,300);upd()});on('play',play,'click');on('reset',()=>{S={...DEF};upd();$('fb').textContent='Back to the India plan for 40.'},'click');
+on('cmp',e=>{const b=e.target.closest('button');if(b){const q=PL[b.dataset.i];S.mk=q[1];S.b=q[2];S.conf=null;upd();document.querySelector(`#cmp [data-i="${b.dataset.i}"]`).focus()}},'click');
+on('copy',async()=>{const d=dist(S),sp=split(S),t=`January 2027 LinkedIn Ads: ${S.mk==1?'just India':'India, Africa and Vietnam'}\nBudget: ${inr(S.b)} (approved: ₹2,50,000)${S.gst?', including 18% GST':''}${S.mk==3?`\nSplit after any GST: India ${inr(sp.I)}, Africa ${inr(sp.A)}, Vietnam ${inr(sp.V)}`:''}\nLikely A+ and A leads: about ${Math.round(likely(S))} (range ${pct(d,.1)}–${pct(d,.9)})\nChance of ${S.t} or more: ${ch(atLeast(d,S.t))}\nDecember grading used: ${S.g} of 13\nThese are estimates based on 13 December leads.`;try{await navigator.clipboard.writeText(t);$('fb').textContent='Summary copied.'}catch(e){$('fb').textContent=t;$('fb').style.whiteSpace='pre-line'}},'click');
+const start=x=>{let o=x&&x.b?x:null;if(!o)try{o=JSON.parse(localStorage.getItem('jan-sim'))}catch(e){}S={...DEF,...(o||{})};upd();let w=0;const ro=new ResizeObserver(()=>{const n=$('hist').clientWidth;if(n!=w){w=n;hist(dist(S));curve();run()}});ro.observe($('hist'))};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+window.simTest=(o)=>{const s={...DEF,...o},d=dist(s);return[Math.round(likely(s)*10)/10,pct(d,.1),pct(d,.9),+atLeast(d,s.t).toFixed(3)]};
+}
+</script></body></html>
